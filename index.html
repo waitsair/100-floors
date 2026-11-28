@@ -6,13 +6,13 @@
 :root{color-scheme:dark;--fg:#e6d97a;--bg:#000}
 html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font-family:'Courier New',monospace;color:var(--fg)}
 canvas{display:block}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.88);z-index:20}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;touch-action:pan-y;text-align:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.88);z-index:20}
 .ov h1{font-size:clamp(32px,7vw,64px);margin:0 0 10px;letter-spacing:6px}
 .ov p{max-width:560px;line-height:1.5;opacity:.85;margin:6px 0}
 button{background:none;border:1px solid var(--fg);color:var(--fg);font:inherit;padding:10px 18px;margin:6px;cursor:pointer;max-width:90vw}
 button:hover{background:var(--fg);color:#000}
 .hide{display:none!important}
-#hud{position:fixed;left:14px;top:12px;z-index:5;text-shadow:0 0 6px #000;font-size:15px;pointer-events:none}
+#hud{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:5;text-shadow:0 0 6px #000;font-size:15px;pointer-events:none}
 #hud b{font-size:22px}
 #cross{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff8;border-radius:50%;z-index:5;pointer-events:none}
 #prompt{position:fixed;left:0;right:0;top:56%;text-align:center;z-index:5;pointer-events:none;text-shadow:0 0 6px #000}
@@ -27,6 +27,16 @@ button:hover{background:var(--fg);color:#000}
 #scare svg{width:min(100vw,100vh);height:min(100vw,100vh);animation:sh .07s infinite}
 @keyframes sh{0%{transform:translate(-10px,6px) scale(1.15)}50%{transform:translate(11px,-8px) scale(1.3)}100%{transform:translate(-7px,-9px) scale(1.15)}}
 @keyframes fl{50%{background:#450000}}
+html,body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#tc{position:fixed;inset:0;pointer-events:none;z-index:8}
+.tb{position:absolute;pointer-events:auto;border:2px solid #e6d97a99;background:rgba(0,0,0,.35);color:var(--fg);border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 22px 'Courier New',monospace;touch-action:none}
+.tb.hot{background:#e6d97a;color:#000}
+#bE{right:max(24px,env(safe-area-inset-right));bottom:max(36px,env(safe-area-inset-bottom));width:84px;height:84px}
+#bR{right:max(122px,calc(env(safe-area-inset-right) + 98px));bottom:max(36px,env(safe-area-inset-bottom));width:64px;height:64px}
+#bG{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;font-size:20px}
+#jh{position:absolute;left:max(28px,env(safe-area-inset-left));bottom:max(36px,env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;border:2px dashed #e6d97a55}
+#jb{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #e6d97a88;background:rgba(0,0,0,.25);transform:translate(-50%,-50%)}
+#jk{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:rgba(230,217,122,.45);transform:translate(-50%,-50%)}
 .in{background:#111;color:var(--fg);border:1px solid var(--fg);font:inherit;padding:8px;margin:6px}
 #gmenu button{margin:4px}
 #lift{position:fixed;inset:0;z-index:16;overflow:hidden;pointer-events:none}
@@ -40,13 +50,13 @@ button:hover{background:var(--fg);color:#000}
 #lift.closed #ld{opacity:1;transition:opacity .3s .7s}
 </style></head><body>
 <div id="hud"><b id="fl">ЭТАЖ 1</b><div id="obj"></div></div>
-<div id="cross"></div><div id="prompt"></div><div id="msg"></div><div id="title"></div><div id="vig"></div><div id="fade"></div>
+<div id="cross"></div><div id="prompt"></div><div id="msg"></div><div id="title"></div><div id="tc" class="hide"><div id="jh"></div><div id="jb" class="hide"><div id="jk"></div></div><div id="bR" class="tb">⚡</div><div id="bE" class="tb">E</div><div id="bG" class="tb">⚙</div></div><div id="vig"></div><div id="fade"></div>
 <div id="lift" class="hide"><div class="dr l"></div><div class="dr r"></div><div id="ld"></div></div>
 <div id="gm" class="ov hide"><h1 style="font-size:26px">РЕЖИМ БОГА</h1><div id="gpw"><p>Пароль:</p><input id="gpi" class="in" type="password" autocomplete="off"><button id="gpb">OK</button><p id="gpe"></p></div><div id="gmenu" class="hide"><button id="g1">Ноуклип: выкл</button><button id="g2">Скорость x2: выкл</button><button id="g3">Заморозить монстров: выкл</button><button id="g4">Яркий свет: выкл</button><br><button id="g5">Открыть лифт</button><button id="g6">Телепорт к лифту</button><button id="g7">Убрать монстров</button><br><button id="g8">◀ Этаж −1</button><button id="g9">Этаж +1 ▶</button><br><input id="gf" class="in" type="number" min="1" max="100" placeholder="Этаж" style="width:90px"><button id="g10">Перейти</button><br><button id="g0">Закрыть (F2)</button><p style="font-size:12px">Открыть/закрыть: F2 или Ё. В ноуклипе: Space — вверх, C — вниз.</p></div></div>
 <div id="scare" class="hide"><svg viewBox="0 0 200 200"><path d="M60 10 Q100 -10 140 10 L165 80 Q175 150 130 195 L70 195 Q25 150 35 80Z" fill="#0b0b0b" stroke="#333" stroke-width="2"/><ellipse cx="75" cy="75" rx="17" ry="9" fill="#ff1c1c"/><ellipse cx="125" cy="75" rx="17" ry="9" fill="#ff1c1c"/><circle cx="75" cy="75" r="3" fill="#fff"/><circle cx="125" cy="75" r="3" fill="#fff"/><path d="M52 125 L70 110 L80 130 L92 108 L100 132 L110 108 L120 130 L130 110 L148 125 L136 172 L120 150 L110 178 L100 152 L90 178 L80 150 L64 172Z" fill="#e8e0c0"/></svg></div>
 <div id="start" class="ov"><h1>100 FLOORS</h1>
 <p>Ты проснулся в старом лифте. Дверь открылась. Впереди — жёлтые коридоры. Доберись до 100-го этажа.</p>
-<p>WASD — ходить · Shift — бежать · мышь (или ←/→) — смотреть · E — действие</p>
+<p id="cpc">WASD — ходить · Shift — бежать · мышь (или ←/→) — смотреть · E — действие</p><p id="ctc" class="hide">Касайся левой части экрана — джойстик, правой — осмотр. E — действие, ⚡ — бег, ⚙ — меню бога. Лучше играть в горизонтальной ориентации.</p>
 <p><button id="go">▶ Нажми, чтобы войти</button></p></div>
 <div id="riddle" class="ov hide"><h1 style="font-size:28px">ТЕРМИНАЛ</h1><p id="rq" style="font-size:18px"></p><div id="ro" style="min-width:min(380px,85vw)"></div></div>
 <div id="end" class="ov hide"><h1>ВЫХОД</h1><p>Сотый этаж. Дверь открывается — и ты стоишь на крыше под настоящим небом. Гул ламп затихает. Лифт позади исчезает.</p><p>Ты выбрался.</p><button id="again">Начать заново</button></div>
@@ -203,11 +213,23 @@ function caught(){if(st.scaring)return;st.scaring=true;const was=playing;playing
 // audio
 let ac,hum2;const humG=[];function audio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();[[55,.06,'sine'],[120,.02,'sine']].forEach(([f,v,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;humG.push(g);o.connect(g).connect(ac.destination);o.start()});const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=38;g.gain.value=0;o.connect(g).connect(ac.destination);o.start();hum2=g}catch(e){}}
 // input
-function lock(){try{const p=ren.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}setTimeout(()=>{if(!document.pointerLockElement&&!playing&&!riddleOpen&&!st.ended){fallback=true;playing=true;$('start').classList.add('hide')}},400)}
-$('go').onclick=()=>{audio();if(ac&&ac.state=='suspended')ac.resume();if(!started){started=true;build(floor)}lock()};
+function lock(){if(touchMode){fallback=true;playing=true;$('start').classList.add('hide');return}try{const p=ren.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}setTimeout(()=>{if(!document.pointerLockElement&&!playing&&!riddleOpen&&!st.ended){fallback=true;playing=true;$('start').classList.add('hide')}},400)}
+$('go').onclick=()=>{if(touchMode){try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}catch(e){}}audio();if(ac&&ac.state=='suspended')ac.resume();if(!started){started=true;build(floor)}lock()};
 $('start').onclick=e=>{if(e.target.id!='go'&&started){audio();lock()}};
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement){playing=true;fallback=false;$('start').classList.add('hide')}else if(!riddleOpen&&!st.ended&&!fallback&&!godOpen){playing=false;$('start').classList.remove('hide');$('go').textContent='▶ Продолжить'}});
-let mdx=0,mdy=0;document.addEventListener('mousemove',e=>{if(!playing)return;if(document.pointerLockElement||(fallback&&e.buttons)){mdx+=Math.max(-60,Math.min(60,e.movementX));mdy+=Math.max(-60,Math.min(60,e.movementY))}});
+let mdx=0,mdy=0;
+let touchMode=false,touchRun=false;const joy={x:0,y:0};let jId=null,lId=null,jx0=0,jy0=0,lx=0,ly=0;
+function enableTouch(){if(touchMode)return;touchMode=true;$('tc').classList.remove('hide');$('cpc').classList.add('hide');$('ctc').classList.remove('hide')}
+if(matchMedia('(pointer:coarse)').matches)enableTouch();
+addEventListener('touchstart',enableTouch,{passive:true});
+document.addEventListener('touchstart',e=>{if(!playing)return;for(const t of e.changedTouches){if(t.target.closest&&t.target.closest('.tb'))continue;e.preventDefault();if(t.clientX<innerWidth*.45&&jId===null){jId=t.identifier;jx0=t.clientX;jy0=t.clientY;const b=$('jb');b.style.left=jx0+'px';b.style.top=jy0+'px';b.classList.remove('hide');$('jk').style.transform='translate(-50%,-50%)'}else if(lId===null){lId=t.identifier;lx=t.clientX;ly=t.clientY}}},{passive:false});
+document.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===jId){let dx=t.clientX-jx0,dy=t.clientY-jy0;const R=55,l=Math.hypot(dx,dy);if(l>R){dx=dx/l*R;dy=dy/l*R}$('jk').style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';const a=Math.hypot(dx,dy)/R;joy.x=a<.15?0:dx/R;joy.y=a<.15?0:dy/R}else if(t.identifier===lId){mdx+=(t.clientX-lx)*2.5;mdy+=(t.clientY-ly)*2.5;lx=t.clientX;ly=t.clientY}}if(playing&&(jId!==null||lId!==null))e.preventDefault()},{passive:false});
+const tEnd=e=>{for(const t of e.changedTouches){if(t.identifier===jId){jId=null;joy.x=joy.y=0;$('jb').classList.add('hide')}if(t.identifier===lId)lId=null}};
+document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
+const bt=(id,s,e)=>{const b=$(id);b.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();s()},{passive:false});if(e){b.addEventListener('touchend',ev=>{ev.preventDefault();e()});b.addEventListener('touchcancel',e)}};
+bt('bE',()=>{if(playing&&st.target&&st.target.fn)st.target.fn(st.target)});
+bt('bR',()=>{touchRun=true;$('bR').classList.add('hot')},()=>{touchRun=false;$('bR').classList.remove('hot')});
+bt('bG',()=>{if(started&&!st.ended)toggleGod()});document.addEventListener('mousemove',e=>{if(!playing)return;if(document.pointerLockElement||(fallback&&e.buttons)){mdx+=Math.max(-60,Math.min(60,e.movementX));mdy+=Math.max(-60,Math.min(60,e.movementY))}});
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='Space'&&playing)e.preventDefault();if((e.code=='F2'||e.code=='Backquote')&&started&&!st.ended){e.preventDefault();toggleGod();return}if((e.code=='KeyE'||e.code=='KeyF')&&playing&&st.target)st.target.fn&&st.target.fn(st.target)});
 addEventListener('keyup',e=>keys[e.code]=0);
 function hit(x,z,r){for(const q of rects){const cx=Math.max(q[0],Math.min(x,q[2])),cz=Math.max(q[1],Math.min(z,q[3]));if((x-cx)**2+(z-cz)**2<r*r)return true}return false}
@@ -216,8 +238,8 @@ function bfs(px,pz){const N=st.N,d=[...Array(N)].map(()=>Array(N).fill(99));d[px
 function update(dt){
  st.t+=dt;yaw-=mdx*.0018;pitch=Math.max(-1.4,Math.min(1.4,pitch-mdy*.0018));mdx=mdy=0;
  if(keys.ArrowLeft)yaw+=1.8*dt;if(keys.ArrowRight)yaw-=1.8*dt;
- const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
- if(f||s){const sp=(keys.ShiftLeft||keys.ShiftRight?6:3.8)*dt*(god.fast?2.2:1),fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let vx=fx*f+rx*s,vz=fz*f+rz*s;const l=Math.hypot(vx,vz);vx=vx/l*sp;vz=vz/l*sp;
+ const f=((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0))-joy.y,s=((keys.KeyD?1:0)-(keys.KeyA?1:0))+joy.x;
+ if(f||s){const sp=(keys.ShiftLeft||keys.ShiftRight||touchRun?6:3.8)*dt*(god.fast?2.2:1),fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let vx=fx*f+rx*s,vz=fz*f+rz*s;const l=Math.hypot(vx,vz);const mg=Math.min(1,Math.hypot(f,s));vx=vx/l*sp*mg;vz=vz/l*sp*mg;
   if(god.noclip||!hit(cam.position.x+vx,cam.position.z,.3))cam.position.x+=vx;if(god.noclip||!hit(cam.position.x,cam.position.z+vz,.3))cam.position.z+=vz;bob+=dt*(sp>0?9:0)}
  if(god.noclip){if(keys.Space)god.y+=4*dt;if(keys.KeyC)god.y-=4*dt}else god.y=1.6;cam.position.y=god.y+Math.sin(bob)*.04;cam.rotation.set(pitch,yaw,0);fl.position.copy(cam.position);
  let fa=st.red?.45:.75;if(st.dark)fa=.16;if(Math.random()<.008)fa*=.7;amb.intensity=god.bright?1.8:fa;
@@ -231,7 +253,7 @@ function update(dt){
  if(hum2)hum2.gain.value=near<12?(12-near)/12*.12:0;
  const fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));let best=null,bd=2.4;
  for(const o of objs){if(!o.label)continue;const v=new THREE.Vector3().subVectors(o.m.position,cam.position);v.y=0;const d=v.length();if(d<bd&&(d<.9||v.normalize().dot(fwd)>.55)){bd=d;best=o}}
- st.target=best;$('prompt').textContent=best?best.label:'';
+ st.target=best;$('prompt').textContent=best?(touchMode?best.label.replace(' [E]',''):best.label):'';$('bE').classList.toggle('hot',!!best);
  objs.forEach(o=>{if(o.label&&o.m.geometry&&o.m.geometry.parameters&&o.m.geometry.parameters.width==.25)o.m.rotation.y+=dt*2})
 }
 let last=performance.now();
